@@ -2,17 +2,23 @@ name: fetch-prices
 
 on:
   schedule:
-    # 平日 16:30 JST（= 07:30 UTC）。GitHubのcronは遅延することがあるため17:00の前に余裕を持たせる
+    # 平日 16:30 JST（= 07:30 UTC）：東証の大引け後。17:00の候補出力・17:23の株シミュ用
     - cron: "30 7 * * 1-5"
-  workflow_dispatch:   # スマホのGitHubアプリ/ブラウザから手動実行も可
+    # 平日 06:30 JST（= 前日 21:30 UTC, 日〜木）：米国市場の引け後。7:19の朝レポート用
+    - cron: "30 21 * * 0-4"
+  workflow_dispatch:   # スマホから手動実行も可
 
 permissions:
   contents: write
 
+concurrency:
+  group: fetch-prices
+  cancel-in-progress: false
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
 
@@ -26,7 +32,8 @@ jobs:
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
           git add data/
-          git diff --cached --quiet || git commit -m "prices $(TZ=Asia/Tokyo date +%F)"
+          git diff --cached --quiet || git commit -m "prices $(TZ=Asia/Tokyo date '+%F %H:%M')"
+          git pull --rebase
           git push
 
       - name: Fail if any ticker failed
