@@ -1,0 +1,4 @@
+ticker,market,date,close,prev_close,change_pct,source,fetched_at_jst,note
+9101,JP,2026-12-03,6985.0,6867.0,1.72,yahoo,2026-12-03 22:48,stooq:ValueError
+7203,JP,2026-12-03,3447.0,3409.0,1.11,yahoo,2026-12-03 22:48,stooq:ValueError
+AAPL,US,2026-12-02,350.95001220703125,351.19000244140625,-0.07,yahoo,2026-12-03 22:48,stooq:ValueError
