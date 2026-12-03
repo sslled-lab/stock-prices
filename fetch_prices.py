@@ -128,7 +128,8 @@ def indicators(bars):
         out["high60_close"] = hi
         out["drawdown60_pct"] = (closes[-1] / hi - 1) * 100
     prev20 = [v for v in vols[-21:-1] if v is not None]
-    if len(prev20) == 20 and vols[-1] is not None and sum(prev20) > 0:
+    # 当日出来高が0またはなし（指数・為替など出来高を持たない商品）は空欄にする
+    if len(prev20) == 20 and vols[-1] and sum(prev20) > 0:
         out["vol_ratio20"] = vols[-1] / (sum(prev20) / 20)
     return out
 
