@@ -1,1 +1,36 @@
+name: fetch-prices
 
+on:
+  schedule:
+    # 平日 16:30 JST（= 07:30 UTC）。GitHubのcronは遅延することがあるため17:00の前に余裕を持たせる
+    - cron: "30 7 * * 1-5"
+  workflow_dispatch:   # スマホのGitHubアプリ/ブラウザから手動実行も可
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch prices
+        id: fetch
+        run: python3 fetch_prices.py
+        continue-on-error: true   # 一部失敗でも取れた分はコミットする
+
+      - name: Commit data
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "prices $(TZ=Asia/Tokyo date +%F)"
+          git push
+
+      - name: Fail if any ticker failed
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "一部または全銘柄の取得に失敗。data/prices_latest.csv の note 列を確認"
+          exit 1
