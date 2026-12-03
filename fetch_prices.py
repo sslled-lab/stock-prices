@@ -166,15 +166,21 @@ def build_row(code, market, now_str, bars, intraday):
 
 
 def load_tickers():
-    out = []
+    """(有効な(コード,市場)のリスト, 書式エラーの行のリスト)。重複は除く。"""
+    out, bad = [], []
     with open(TICKERS, encoding="utf-8") as f:
         for line in f:
             line = line.split("#")[0].strip()
             if not line:
                 continue
-            code, market = [x.strip() for x in line.split(",")]
-            out.append((code, market.upper()))
-    return out
+            parts = [x.strip() for x in line.split(",")]
+            if len(parts) != 2 or not parts[0] or parts[1].upper() not in ("JP", "US", "RAW"):
+                bad.append(line)
+                continue
+            item = (parts[0], parts[1].upper())
+            if item not in out:
+                out.append(item)
+    return out, bad
 
 
 def main():
@@ -182,7 +188,14 @@ def main():
     now_str = now.strftime("%Y-%m-%d %H:%M")
     now_ts = int(now.timestamp())
     rows, rets, ok_all = [], {}, True
-    for code, market in load_tickers():
+    tickers, bad_lines = load_tickers()
+    for line in bad_lines:  # 書式エラーの行は他の銘柄に影響させず、失敗行として記録する
+        ok_all = False
+        row = {k: "" for k in LATEST_FIELDS}
+        row.update(ticker=line, fetched_at_jst=now_str,
+                   note="BAD_LINE tickers.txtの書式を確認（コード,JP または コード,US）")
+        rows.append(row)
+    for code, market in tickers:
         sym = yahoo_symbol(code, market)
         try:
             url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
