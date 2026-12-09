@@ -12,6 +12,8 @@
 8035,JP   # 東京エレクトロン
 7203,JP   # トヨタ（動作確認用。不要なら削除）
 AAPL,US   # Apple（動作確認用。不要なら削除）
+SPY,US    # SPDR S&P 500 ETF
+MSFT,US   # Microsoft
 
 # --- LEDの問い・Muse発掘 ---
 5838,JP   # 楽天銀行
